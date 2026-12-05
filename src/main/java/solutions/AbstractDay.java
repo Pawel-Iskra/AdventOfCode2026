@@ -20,27 +20,27 @@ public abstract class AbstractDay {
 
 
     public String solvePartOne() {
-        prepareClassData();
+        prepareDayData();
         String partOneResult = partOne();
         printPartOneResult(partOneResult);
         return partOneResult;
     }
 
     public String solvePartTwo() {
-        prepareClassData();
+        prepareDayData();
         String partTwoResult = partTwo();
         printPartTwoResult(partTwoResult);
         return partTwoResult;
     }
 
     public void solveDay() {
-        prepareClassData();
+        prepareDayData();
         printPartOneResult(partOne());
         printPartTwoResult(partTwo());
     }
 
 
-    private void prepareClassData() {
+    private void prepareDayData() {
         if (isDataPrepared) return;
         prepareData();
         isDataPrepared = true;
