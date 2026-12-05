@@ -1,7 +1,4 @@
-import solutions.Day01;
-import solutions.Day02;
-import solutions.Day03;
-import solutions.InputReader;
+import solutions.*;
 
 public class Main {
 
@@ -9,9 +6,12 @@ public class Main {
     private static final String DAY01_INPUT_FILE = "day01-input.txt";
     private static final String DAY02_INPUT_FILE = "day02-input.txt";
     private static final String DAY03_INPUT_FILE = "day03-input.txt";
+    private static final String DAY04_INPUT_FILE = "day04-input.txt";
 
 
     public static void main() {
+        // TODO: improve?
+
         Day01 day01 = new Day01(InputReader.getInputLines(RESOURCES_DIR + DAY01_INPUT_FILE));
         day01.solveDay();
 
@@ -20,5 +20,8 @@ public class Main {
 
         Day03 day03 = new Day03(InputReader.getInputLines(RESOURCES_DIR + DAY03_INPUT_FILE));
         day03.solveDay();
+
+        Day04 day04 = new Day04(InputReader.getInputLines(RESOURCES_DIR + DAY04_INPUT_FILE));
+        day04.solveDay();
     }
 }
