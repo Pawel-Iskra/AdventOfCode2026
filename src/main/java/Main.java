@@ -7,6 +7,7 @@ public class Main {
     private static final String DAY02_INPUT_FILE = "day02-input.txt";
     private static final String DAY03_INPUT_FILE = "day03-input.txt";
     private static final String DAY04_INPUT_FILE = "day04-input.txt";
+    private static final String DAY05_INPUT_FILE = "day05-input.txt";
 
 
     public static void main() {
@@ -23,5 +24,9 @@ public class Main {
 
         Day04 day04 = new Day04(InputReader.getInputLines(RESOURCES_DIR + DAY04_INPUT_FILE));
         day04.solveDay();
+
+        Day05 day05 = new Day05(InputReader.getInputLines(RESOURCES_DIR + DAY05_INPUT_FILE));
+        day05.solveDay();
+
     }
 }
