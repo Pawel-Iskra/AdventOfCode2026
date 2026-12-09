@@ -13,6 +13,7 @@ public class Main {
     private static final String DAY08_INPUT_FILE = "day08-input.txt";
 
 
+
     public static void main() {
         // TODO: improve?
 
@@ -34,7 +35,8 @@ public class Main {
         Day06 day06 = new Day06(InputReader.getInputLines(RESOURCES_DIR + DAY06_INPUT_FILE));
         day06.solveDay();
 
-        // day07
+        Day07 day07 = new Day07(InputReader.getInputLines(RESOURCES_DIR + DAY07_INPUT_FILE));
+        day07.solveDay();
 
         Day08 day08 = new Day08(InputReader.getInputLines(RESOURCES_DIR + DAY08_INPUT_FILE));
         day08.solveDay();
