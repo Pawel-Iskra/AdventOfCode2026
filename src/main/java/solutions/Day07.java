@@ -9,14 +9,23 @@ public class Day07 extends AbstractDay {
     private static final String DAY_NAME = "Lava Flows";
     private static final String SHOVEL = "SHOVEL";
     private static final String GIANT_X = "X";
-    private static final String AT = "at";
-    private static final String FROM = "from";
-    private static final String BETWEEN = "between";
+    private static final String IS_AT = " is at";
+    private static final String FROM = " from";
+    private static final String BETWEEN = " is between";
 
-    private final Map<String, List<LocationInfo>> locationInfoMap = new HashMap<>();
+
+    private record From(String from, int row, int col) {
+    }
+
+    private record Between(String firstNeighbour, String secondNeighbour) {
+    }
+
+    private record FinalLocation(int row, int col) {
+    }
+
     private final Map<String, FinalLocation> finalLocationMap = new HashMap<>();
-    private final Map<String, List<String>> fromAdjacencyMap = new HashMap<>();
-    private final Map<String, List<String>> betweenAdjacencyMap = new HashMap<>();
+    private final Map<String, List<From>> fromAdjacencyMap = new HashMap<>();
+    private final Map<String, List<Between>> betweenAdjacencyMap = new HashMap<>();
 
     private final List<String> inputData;
 
@@ -26,81 +35,36 @@ public class Day07 extends AbstractDay {
     }
 
 
-    private enum Placing {
-        AT,
-        FROM,
-        BETWEEN
-    }
-
-    private record LocationInfo(Placing placing, List<String> parameters) {
-    }
-
-    private record FinalLocation(int row, int col) {
-    }
-
-
     @Override
     protected void prepareData() {
         for (String inputLine : inputData) {
-            if (inputLine.contains(AT)) {
+            if (inputLine.contains(IS_AT)) {
                 String locationName = inputLine.split(" ")[0];
                 String[] splitLine = inputLine.split(",");
                 int row = Integer.parseInt(splitLine[0].replaceAll("\\D", ""));
                 int col = Integer.parseInt(splitLine[1].replaceAll("\\D", ""));
-                FinalLocation finalLocation = new FinalLocation(row, col);
-                finalLocationMap.put(locationName, finalLocation);
+                finalLocationMap.put(locationName, new FinalLocation(row, col));
             } else if (inputLine.contains(FROM)) {
                 String[] names = inputLine.split(" ");
                 String firstLocationName = names[0].strip();
                 String secondLocationName = names[names.length - 1].strip();
                 String[] values = names[2].split(",");
-                int rowFrom = Integer.parseInt(values[0]);
-                int colFrom = Integer.parseInt(values[1]);
-                LocationInfo firstLocationInfo = new LocationInfo(
-                        Placing.FROM, List.of(String.valueOf(rowFrom), String.valueOf(colFrom), secondLocationName));
-                List<LocationInfo> firstLocationInfoList = new ArrayList<>();
-                firstLocationInfoList.add(firstLocationInfo);  //
-                locationInfoMap.merge(firstLocationName, firstLocationInfoList,
-                        (oldList, newList) -> {
-                            oldList.addAll(newList);
-                            return oldList;
-                        });
-                LocationInfo secondLocationInfo = new LocationInfo(
-                        Placing.FROM, List.of(String.valueOf(-rowFrom), String.valueOf(-colFrom), firstLocationName));
-                List<LocationInfo> secondLocationInfoList = new ArrayList<>();
-                secondLocationInfoList.add(secondLocationInfo);
-                locationInfoMap.merge(secondLocationName, secondLocationInfoList,
-                        (oldList, newList) -> {
-                            oldList.addAll(newList);
-                            return oldList;
-                        });
-                List<String> nameList = new ArrayList<>();
-                nameList.add(secondLocationName);
-                fromAdjacencyMap.merge(firstLocationName, nameList,
-                        (oldList, newList) -> {
-                            oldList.addAll(newList);
-                            return oldList;
-                        });
-                nameList = new ArrayList<>();
-                nameList.add(firstLocationName);
-                fromAdjacencyMap.merge(secondLocationName, nameList, (oldList, newList) -> {
-                    oldList.addAll(newList);
-                    return oldList;
-                });
+                int rowFrom = Integer.parseInt(values[0].strip());
+                int colFrom = Integer.parseInt(values[1].strip());
+                From firstLocationFrom = new From(secondLocationName, rowFrom, colFrom);
+                fromAdjacencyMap.computeIfAbsent(firstLocationName, key -> new ArrayList<>())
+                        .add(firstLocationFrom);
+                From secondLocationFrom = new From(firstLocationName, -rowFrom, -colFrom);
+                fromAdjacencyMap.computeIfAbsent(secondLocationName, key -> new ArrayList<>())
+                        .add(secondLocationFrom);
             } else if (inputLine.contains(BETWEEN)) {
                 String[] names = inputLine.split(" ");
                 String locationName = names[0].strip();
                 String firstBetween = names[3].strip();
                 String secondBetween = names[5].strip();
-                LocationInfo locationInfo = new LocationInfo(Placing.BETWEEN, List.of(firstBetween, secondBetween));
-                List<LocationInfo> locationInfoList = new ArrayList<>();
-                locationInfoList.add(locationInfo);
-                locationInfoMap.merge(locationName, locationInfoList,
-                        (oldList, newList) -> {
-                            oldList.addAll(newList);
-                            return oldList;
-                        });
-                betweenAdjacencyMap.put(locationName, List.of(firstBetween, secondBetween));
+                Between locationBetween = new Between(firstBetween, secondBetween);
+                betweenAdjacencyMap.computeIfAbsent(locationName, key -> new ArrayList<>())
+                        .add(locationBetween);
             }
         }
     }
@@ -112,27 +76,11 @@ public class Day07 extends AbstractDay {
             boolean anyBetweenUpdated = updateBetweenAdjacencyLocationMaps();
             if (!anyFromUpdated && !anyBetweenUpdated) break;
         }
-        String result = null;
+
         FinalLocation shovelLocation = finalLocationMap.get(SHOVEL);
-        if (shovelLocation != null) {
-            result = shovelLocation.row() + "," + shovelLocation.col();
-        }
-        return result;
+        return shovelLocation == null ? "null" : shovelLocation.row() + "," + shovelLocation.col();
     }
 
-
-    private boolean updateBetweenAdjacencyLocationMaps() {
-        int finalLocationsAtMethodStart = finalLocationMap.size();
-        List<String> finalizedLocationNameList = finalLocationMap.keySet().stream().toList();
-        betweenAdjacencyMap.forEach((key, value) -> {
-            if (!finalizedLocationNameList.contains(key)) {
-                if (new HashSet<>(finalizedLocationNameList).containsAll(value)) {
-                    finalLocationMap.put(key, calculateBetween(value));
-                }
-            }
-        });
-        return finalLocationMap.size() > finalLocationsAtMethodStart;
-    }
 
     private boolean updateFromAdjacencyLocationMaps() {
         int finalLocationsAtMethodStart = finalLocationMap.size();
@@ -146,51 +94,76 @@ public class Day07 extends AbstractDay {
         while (!queue.isEmpty()) {
             String currentLocationName = queue.poll();
             FinalLocation currentFinalLocation = finalLocationMap.get(currentLocationName);
-            List<String> neighbours = fromAdjacencyMap.get(currentLocationName);
-            if (neighbours == null) continue;
-            for (String neighbour : neighbours) {
-                addFinalLocationFromNeighbour(neighbour, currentLocationName, currentFinalLocation);
-                if (visited.add(neighbour)) {
-                    queue.add(neighbour);
+            List<From> currentLocationFromList = fromAdjacencyMap.get(currentLocationName);
+            if (currentLocationFromList == null || currentLocationFromList.isEmpty()) continue;
+            for (From currentFrom : currentLocationFromList) {
+                boolean addedToMap = addFinalLocationForNeighbour(currentFinalLocation, currentFrom);
+                if (addedToMap && visited.add(currentFrom.from())) {
+                    queue.add(currentFrom.from());
                 }
             }
-
         }
         return finalLocationMap.size() > finalLocationsAtMethodStart;
     }
 
-    private FinalLocation calculateBetween(List<String> betweenValues) {
-        FinalLocation firstLocation = finalLocationMap.get(betweenValues.getFirst());
-        FinalLocation secondLocation = finalLocationMap.get(betweenValues.getLast());
-        int row = (firstLocation.row() + secondLocation.row()) / 2;
-        int col = (firstLocation.col() + secondLocation.col()) / 2;
-        return new FinalLocation(row, col);
+    private boolean addFinalLocationForNeighbour(FinalLocation finalLocation, From from) {
+        if (finalLocationMap.containsKey(from.from())) return false;
+        int newLocationRow = finalLocation.row() - from.row();
+        int newLocationCol = finalLocation.col() - from.col();
+        FinalLocation newFinalLocation = new FinalLocation(newLocationRow, newLocationCol);
+        finalLocationMap.put(from.from(), newFinalLocation);
+        return true;
     }
 
-    private void addFinalLocationFromNeighbour(String locationNameToAdd, String alreadyFinalizedLocationName, FinalLocation finalizedLocation) {
-        if (finalLocationMap.containsKey(locationNameToAdd)) return;
-        LocationInfo locationInfo = locationInfoMap.get(locationNameToAdd)
-                .stream()
-                .filter(currentLocationInfo -> currentLocationInfo.parameters().contains(alreadyFinalizedLocationName))
-                .toList()
-                .getFirst();
-        int row = finalizedLocation.row() + Integer.parseInt(locationInfo.parameters().getFirst());
-        int col = finalizedLocation.col() + Integer.parseInt(locationInfo.parameters().get(1));
-        finalLocationMap.put(locationNameToAdd, new FinalLocation(row, col));
+    private boolean updateBetweenAdjacencyLocationMaps() {
+        int finalLocationsAtMethodStart = finalLocationMap.size();
+        betweenAdjacencyMap.forEach((locationName, betweenList) -> {
+            for (Between currentBetween : betweenList) {
+                checkThreeAndAddIfPossible(locationName, currentBetween);
+            }
+        });
+        return finalLocationMap.size() > finalLocationsAtMethodStart;
+    }
+
+    private void checkThreeAndAddIfPossible(String locationName, Between currentBetween) {
+        FinalLocation locationFinalLocation = finalLocationMap.get(locationName);
+        FinalLocation firstNeighbourLocation = finalLocationMap.get(currentBetween.firstNeighbour());
+        FinalLocation secondNeighbourLocation = finalLocationMap.get(currentBetween.secondNeighbour());
+
+        if (locationFinalLocation == null && firstNeighbourLocation != null && secondNeighbourLocation != null) {
+            finalLocationMap.put(locationName, getFinalLocationMidPoint(firstNeighbourLocation, secondNeighbourLocation));
+        }
+        if (locationFinalLocation != null && firstNeighbourLocation == null && secondNeighbourLocation != null) {
+            finalLocationMap.put(locationName, getFinalLocationEdgeBetween(locationFinalLocation, secondNeighbourLocation));
+        }
+        if (locationFinalLocation != null && firstNeighbourLocation != null && secondNeighbourLocation == null) {
+            finalLocationMap.put(locationName, getFinalLocationEdgeBetween(locationFinalLocation, firstNeighbourLocation));
+        }
+    }
+
+    private FinalLocation getFinalLocationMidPoint(FinalLocation firstNeighbourLocation, FinalLocation neighbourLocation) {
+        int newRow = (firstNeighbourLocation.row() + neighbourLocation.row()) / 2;
+        int newCol = (firstNeighbourLocation.col() + neighbourLocation.col()) / 2;
+        return new FinalLocation(newRow, newCol);
+    }
+
+    private FinalLocation getFinalLocationEdgeBetween(FinalLocation locationFinalLocation, FinalLocation neighbourLocation) {
+        int newRow = 2 * locationFinalLocation.row() - neighbourLocation.row();
+        int newCol = 2 * locationFinalLocation.col() - neighbourLocation.col();
+        return new FinalLocation(newRow, newCol);
     }
 
 
     @Override
     protected String partTwo() {
-        // TODO: solution ?
+        solvePartTwoWithSolver();
 
-        String result = null;
         FinalLocation xLocation = finalLocationMap.get(GIANT_X);
-        if (xLocation != null) {
-            result = xLocation.row() + "," + xLocation.col();
-        }
-        return result;
+        return xLocation == null ? "null" : xLocation.row() + "," + xLocation.col();
     }
 
+    private void solvePartTwoWithSolver() {
+
+    }
 
 }
