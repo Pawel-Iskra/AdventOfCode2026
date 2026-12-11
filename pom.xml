@@ -22,6 +22,12 @@
             <artifactId>assertj-core</artifactId>
             <version>3.27.7</version>
         </dependency>
+        <dependency>
+            <groupId>tools.aqua</groupId>
+            <artifactId>z3-turnkey</artifactId>
+            <version>4.13.0</version>
+            <!-- Z3-> microsoft smt solver, turnkey-> Java distribution -->
+        </dependency>
     </dependencies>
 
     <build>
