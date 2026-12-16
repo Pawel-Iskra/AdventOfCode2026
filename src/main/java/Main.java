@@ -1,50 +1,48 @@
 import solutions.*;
 
+import java.util.List;
+
 public class Main {
 
     private static final String RESOURCES_DIR = "src/main/resources/";
-    private static final String DAY01_INPUT_FILE = "day01-input.txt";
-    private static final String DAY02_INPUT_FILE = "day02-input.txt";
-    private static final String DAY03_INPUT_FILE = "day03-input.txt";
-    private static final String DAY04_INPUT_FILE = "day04-input.txt";
-    private static final String DAY05_INPUT_FILE = "day05-input.txt";
-    private static final String DAY06_INPUT_FILE = "day06-input.txt";
-    private static final String DAY07_INPUT_FILE = "day07-input.txt";
-    private static final String DAY08_INPUT_FILE = "day08-input.txt";
-    private static final String DAY10_INPUT_FILE = "day10-input.txt";
-    private static final String DAY11_INPUT_FILE = "day11-input.txt";
-    private static final String DAY12_INPUT_FILE = "day12-input.txt";
+    private static final String DAY_TEMPLATE = "day%02d-input.txt";
+    private static final List<Integer> AVAILABLE_DAYS = List.of(1, 2, 3, 4, 5, 6, 7, 8, 10, 11);
 
 
-    public static void main() {
-        // TODO: improve?
-
-        Day01 day01 = new Day01(InputReader.getInputLines(RESOURCES_DIR + DAY01_INPUT_FILE));
-        day01.solveDay();
-
-        Day02 day02 = new Day02(InputReader.getInputLines(RESOURCES_DIR + DAY02_INPUT_FILE));
-        day02.solveDay();
-
-        Day03 day03 = new Day03(InputReader.getInputLines(RESOURCES_DIR + DAY03_INPUT_FILE));
-        day03.solveDay();
-
-        Day04 day04 = new Day04(InputReader.getInputLines(RESOURCES_DIR + DAY04_INPUT_FILE));
-        day04.solveDay();
-
-        Day05 day05 = new Day05(InputReader.getInputLines(RESOURCES_DIR + DAY05_INPUT_FILE));
-        day05.solveDay();
-
-        Day06 day06 = new Day06(InputReader.getInputLines(RESOURCES_DIR + DAY06_INPUT_FILE));
-        day06.solveDay();
-
-        Day07 day07 = new Day07(InputReader.getInputLines(RESOURCES_DIR + DAY07_INPUT_FILE));
-        day07.solveDay();
-
-        Day08 day08 = new Day08(InputReader.getInputLines(RESOURCES_DIR + DAY08_INPUT_FILE));
-        day08.solveDay();
-
-        Day10 day10 = new Day10(InputReader.getInputLines(RESOURCES_DIR + DAY10_INPUT_FILE));
-        day10.solveDay();
-
+    public static void main(String[] args) {
+        if (args.length == 0 || "all".equalsIgnoreCase(args[0])) {
+            runAllDays();
+            return;
+        }
+        runSelectedDay(Integer.parseInt(args[0].replaceAll("\\D", "")));
     }
+
+    private static void runAllDays() {
+        AVAILABLE_DAYS.forEach(Main::runSelectedDay);
+    }
+
+    private static void runSelectedDay(int dayNumber) {
+        if (!AVAILABLE_DAYS.contains(dayNumber)) {
+            throw new IllegalArgumentException("Day %s is not yet solved".formatted(dayNumber));
+        }
+        String inputFile = RESOURCES_DIR + DAY_TEMPLATE.formatted(dayNumber);
+        List<String> inputLines = InputReader.getInputLines(inputFile);
+
+        switch (dayNumber) {
+            case 1 -> new Day01(inputLines).solveDay();
+            case 2 -> new Day02(inputLines).solveDay();
+            case 3 -> new Day03(inputLines).solveDay();
+            case 4 -> new Day04(inputLines).solveDay();
+            case 5 -> new Day05(inputLines).solveDay();
+            case 6 -> new Day06(inputLines).solveDay();
+            case 7 -> new Day07(inputLines).solveDay();
+            case 8 -> new Day08(inputLines).solveDay();
+            case 9 -> new Day09(inputLines).solveDay();
+            case 10 -> new Day10(inputLines).solveDay();
+            case 11 -> new Day11(inputLines).solveDay();
+            case 12 -> new Day12(inputLines).solveDay();
+            default -> throw new IllegalArgumentException("Unknown dayNumber: " + dayNumber);
+        }
+    }
+
 }
