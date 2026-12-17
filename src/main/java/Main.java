@@ -10,12 +10,13 @@ public class Main {
 
 
     public static void main(String[] args) {
-        if (args.length == 0 || "all".equalsIgnoreCase(args[0])) {
+        if (args.length == 0 || "all".equalsIgnoreCase(args[0].replaceAll("[^a-zA-Z]",""))) {
             runAllDays();
             return;
         }
         runSelectedDay(Integer.parseInt(args[0].replaceAll("\\D", "")));
     }
+
 
     private static void runAllDays() {
         AVAILABLE_DAYS.forEach(Main::runSelectedDay);
@@ -23,7 +24,9 @@ public class Main {
 
     private static void runSelectedDay(int dayNumber) {
         if (!AVAILABLE_DAYS.contains(dayNumber)) {
-            throw new IllegalArgumentException("Day %s is not yet solved".formatted(dayNumber));
+            throw new IllegalArgumentException(dayNumber > 12
+                    ? "Day %s is out of scope of Advent of Code 2026 event (12 days)".formatted(dayNumber)
+                    : "Day %s is not yet solved. Available days: %s".formatted(dayNumber, AVAILABLE_DAYS));
         }
         String inputFile = RESOURCES_DIR + DAY_TEMPLATE.formatted(dayNumber);
         List<String> inputLines = InputReader.getInputLines(inputFile);

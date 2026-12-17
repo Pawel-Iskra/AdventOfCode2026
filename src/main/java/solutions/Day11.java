@@ -160,6 +160,7 @@ public class Day11 extends AbstractDay {
     }
 
 
+    // OOM for big entry....
 //    @Override
 //    protected String partTwo() {
 //        State initialState = new State(Long.MIN_VALUE, Long.MAX_VALUE, 1, 0);
@@ -181,7 +182,7 @@ public class Day11 extends AbstractDay {
 //        Collections.sort(resultList);
 //        System.out.println("resultList = " + resultList);
 //        return String.valueOf(results.size());
-//    } // OOM for big entry....
+//    }
 
 
     private List<Long> getResultsFromState(long numberToFind, State state) {

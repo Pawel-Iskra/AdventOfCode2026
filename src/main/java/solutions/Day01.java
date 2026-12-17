@@ -33,9 +33,6 @@ public class Day01 extends AbstractDay {
                 .sorted(Map.Entry.comparingByValue())
                 .map(Map.Entry::getKey)
                 .toList());
-
-//        System.out.println("ID_APPEARANCE_MAP = " + ID_APPEARANCE_MAP);
-//        System.out.println("ID_SORTED_BY_APPEARANCE = " + ID_SORTED_BY_APPEARANCE);
     }
 
     @Override

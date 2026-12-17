@@ -199,17 +199,15 @@ public class Day06 extends AbstractDay {
         // subtract first from second and third
         int p = ends[1] - ends[0];
         int q = ends[2] - ends[0];
-
         int dx1 = x2 - x1;
         int dy1 = y2 - y1;
         int dx2 = x3 - x1;
         int dy2 = y3 - y1;
-        int denominator = dx1 * dy2 - dx2 * dy1;
 
+        int denominator = dx1 * dy2 - dx2 * dy1;
         int a = (p * dy2 - q * dy1) / denominator;
         int b = (dx1 * q - dx2 * p) / denominator;
         int c = ends[0] - a * x1 - b * y1;
-
         return new int[]{a, b, c};
     }
 

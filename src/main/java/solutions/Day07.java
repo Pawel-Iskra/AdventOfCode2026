@@ -227,7 +227,6 @@ public class Day07 extends AbstractDay {
             Status status = solver.check();
             if (status == Status.SATISFIABLE) {
                 Model model = solver.getModel();
-//                System.out.println("(model.eval(coordinatesToFind[0], true)).getClass() = " + (model.eval(coordinatesToFind[0], true)).getClass());
                 return new String[]{
                         String.valueOf(model.eval(coordinatesToFind[0], true)),
                         String.valueOf(model.eval(coordinatesToFind[1], true))

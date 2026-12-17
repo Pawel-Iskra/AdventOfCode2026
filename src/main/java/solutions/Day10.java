@@ -69,7 +69,6 @@ public class Day10 extends AbstractDay {
                 long path = shortestDistancesToSheltersPerRobot[i][robotsStartVertices[i]];
                 if (path != Integer.MAX_VALUE) regionPathsSum += path;
             }
-//            System.out.println("regionPathsSum = " + regionPathsSum);
             resultOfMultiplication *= regionPathsSum;
         }
         return String.valueOf(resultOfMultiplication);
@@ -90,15 +89,12 @@ public class Day10 extends AbstractDay {
             int robots = region.getRobotsAmount();
             long regionResult;
             if (robots < 5) {
-//                System.out.println("layered BFS optimized");
                 regionResult = findShortestPathMovingAllRobotsLayeredBfsOptimized(
                         startPosition, endPosition, nextVertexTable);
             } else {
-//                System.out.println("A* heuristic algorithm");
                 regionResult = findShortestPathMovingAllRobotsHeuristicAlgorithmAStar(
                         startPosition, endPosition, nextVertexTable, shortestDistancesToShelters);
             }
-//            System.out.println("regionResult = " + regionResult);
             multiplication *= regionResult;
             long end = System.currentTimeMillis();
 //            System.out.println("time = %s,%s s".formatted(((end - start) / 1000), (end - start)));

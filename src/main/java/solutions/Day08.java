@@ -10,7 +10,7 @@ public class Day08 extends AbstractDay {
     private static final String SEED = "Seed";
     private static final String PASSWORD_START = "Password start";
     private static final String PASSWORD_LENGTH = "Password length";
-    private static final long ADD_TO_PASSWORD_START = 100_000_000_000_000L;
+    private static final long PART_TWO_ADD_TO_PASSWORD_START = 100_000_000_000_000L;
 
     private String seed;
     private int passwordStart;
@@ -48,9 +48,6 @@ public class Day08 extends AbstractDay {
     /*
         On each step N (starting with N=1), find the N letters that start from the Nth letter in the string,
         and copy those letters in the reverse order to the end of the string.
-        So, step 1 would use just the first letter of the string,
-        step 2 would use the 2 letters starting with the 2nd letter in the string,
-        step 3 would use the 3 letters starting with the 3rd letter in the string, and so on.
     */
     private String extendSeedWithStringExtensionAlgorithm() {
         int n = 1;
@@ -68,7 +65,7 @@ public class Day08 extends AbstractDay {
 
     @Override
     protected String partTwo() {
-        long positionStart = ADD_TO_PASSWORD_START + passwordStart;
+        long positionStart = PART_TWO_ADD_TO_PASSWORD_START + passwordStart;
         long positionEnd = positionStart + passwordLength;
         StringBuilder passwordBuilder = new StringBuilder();
         for (long i = positionStart; i < positionEnd; i++) {

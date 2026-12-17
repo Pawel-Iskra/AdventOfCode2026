@@ -58,11 +58,6 @@ public class Day05 extends AbstractDay {
             buttonCombinations.add(getAllButtonPressCombinations(buttons, i));
         }
 
-//        System.out.println("buttonCombinations = ");
-//        for (int i = 0; i < buttonCombinations.size(); i++) {
-//            System.out.println((i + 1) + " presses: " + buttonCombinations.get(i));
-//        }
-
         Set<Integer> allResults = new HashSet<>();
         for (int i = 0; i < maxPresses; i++) {
             List<List<Integer>> combinationsForPressAmount = buttonCombinations.get(i);
