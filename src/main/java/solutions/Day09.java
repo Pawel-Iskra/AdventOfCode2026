@@ -89,15 +89,16 @@ public class Day09 extends AbstractDay {
     @Override
     protected String partOne() {
         while (true) {
-            boolean anyFilled = fillBoardWithCertainTiles();
+            boolean anyFilled = fillBoardWithDeducedTiles();
             if (!anyFilled) break;
         }
+//        printBoard();
         long printTime = calculateBoardPrintTime();
         return String.valueOf(printTime);
     }
 
 
-    private boolean fillBoardWithCertainTiles() {
+    private boolean fillBoardWithDeducedTiles() {
         boolean changed = false;
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
@@ -112,7 +113,6 @@ public class Day09 extends AbstractDay {
                 }
                 if (candidateShapesForCurrentTile.size() == 1) {
                     board[row][col] = candidateShapesForCurrentTile.getFirst();
-//                    printBoard();
                     changed = true;
                 }
             }
@@ -122,32 +122,36 @@ public class Day09 extends AbstractDay {
 
     // check known constraints
     private boolean isValidCandidate(int currentRow, int currentCol, char candidateShape) {
-        Set<Direction> candidateConnections = CONNECTIONS_MAP.get(candidateShape);
-        for (Direction direction : DIRECTIONS) {
+        Set<Direction> candidateShapeConnections = CONNECTIONS_MAP.get(candidateShape);
+        for (Direction direction : DIRECTIONS) { // positions: up, down, left, right
             int nextRow = currentRow + direction.rowOffset;
             int nextCol = currentCol + direction.colOffset;
+            boolean candidateShapeHasConnectionToNextTileFromDir = candidateShapeConnections.contains(direction);
             if (!isInsideBoard(nextRow, nextCol)) {
                 // 1. cannot connect to outside the board
-                if (candidateConnections.contains(direction)) {
+                if (candidateShapeHasConnectionToNextTileFromDir) {
                     return false;
                 }
                 continue;
             }
-            char neighbour = board[nextRow][nextCol];
-            if (neighbour == OBSTRUCTION) {
+            char nextShapeFromCurrentDir = board[nextRow][nextCol];
+            if (nextShapeFromCurrentDir == OBSTRUCTION) {
                 // 2. cannot connect to #
-                if (candidateConnections.contains(direction)) {
+                if (candidateShapeHasConnectionToNextTileFromDir) {
                     return false;
                 }
                 continue;
             }
-            if (neighbour == DAMAGED) {
+            if (nextShapeFromCurrentDir == DAMAGED) {
+                // 3. possible
                 continue;
             }
-            Set<Direction> neighbourConnections = CONNECTIONS_MAP.get(neighbour);
-            Direction opposite = direction.getOppositeDir();
-            // 3. for existing neighbour cannot be one direction connection. both connected or both unconnected
-            if (candidateConnections.contains(direction) != neighbourConnections.contains(opposite)) {
+            Direction oppositeDirection = direction.getOppositeDir();
+            Set<Direction> nextTileShapeConnections = CONNECTIONS_MAP.get(nextShapeFromCurrentDir);
+            boolean nextTileShapeHasOppositeConnection = nextTileShapeConnections.contains(oppositeDirection);
+            // 4. for existing nextShapeFromCurrentDir cannot be one direction connection.
+            //    Both candidateShape and nextShape must have connection to each other or both do not
+            if (candidateShapeHasConnectionToNextTileFromDir != nextTileShapeHasOppositeConnection) {
                 return false;
             }
         }
@@ -162,7 +166,9 @@ public class Day09 extends AbstractDay {
     @Override
     protected String partTwo() {
 
-        return null;
+
+        long printTime = calculateBoardPrintTime();
+        return String.valueOf(printTime);
     }
 
 
