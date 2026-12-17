@@ -5,12 +5,12 @@ import java.util.List;
 public class Main {
 
     private static final String RESOURCES_DIR = "src/main/resources/";
-    private static final String DAY_TEMPLATE = "day%02d-input.txt";
-    private static final List<Integer> AVAILABLE_DAYS = List.of(1, 2, 3, 4, 5, 6, 7, 8, 10, 11);
+    private static final String DAY_INPUT_FILE_TEMPLATE = "day%02d-input.txt";
+    private static final List<Integer> AVAILABLE_DAYS = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
 
 
     public static void main(String[] args) {
-        if (args.length == 0 || "all".equalsIgnoreCase(args[0].replaceAll("[^a-zA-Z]",""))) {
+        if (args.length == 0 || "all".equalsIgnoreCase(args[0].replaceAll("[^a-zA-Z]", ""))) {
             runAllDays();
             return;
         }
@@ -28,7 +28,7 @@ public class Main {
                     ? "Day %s is out of scope of Advent of Code 2026 event (12 days)".formatted(dayNumber)
                     : "Day %s is not yet solved. Available days: %s".formatted(dayNumber, AVAILABLE_DAYS));
         }
-        String inputFile = RESOURCES_DIR + DAY_TEMPLATE.formatted(dayNumber);
+        String inputFile = RESOURCES_DIR + DAY_INPUT_FILE_TEMPLATE.formatted(dayNumber);
         List<String> inputLines = InputReader.getInputLines(inputFile);
 
         switch (dayNumber) {
