@@ -72,24 +72,24 @@ class Day09Test {
     public static Stream<Arguments> partTwoTestsSource() {
         return Stream.of(
                 Arguments.of("""
-                        ...#..
-                        ......
-                        F...F.
+                        F-7#F7
+                        L.....
+                        F..JF.
                         L..7..
-                        ......
-                        ...#..
+                        F.....
+                        L-J#LJ
                         """.lines().toList(), "662985"),
                 Arguments.of("""
-                        ..........
-                        .|.F..|...
-                        ..|....-..
-                        ...L.F-..J
-                        L...#...-.
-                        .....-...|
-                        ..7#L..|..
-                        |.........
-                        ..||..-.-.
-                        ..........
+                        F7F-.....7
+                        |||F..|L..
+                        ..||FJL-..
+                        ...LJF-..J
+                        L..7#L..-7
+                        F..JF-.F7|
+                        |F7#L..|||
+                        |||F...JLJ
+                        ||||..---7
+                        LJLJL----J
                         """.lines().toList(), "2663193")
         );
     }
