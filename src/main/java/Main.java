@@ -6,7 +6,7 @@ public class Main {
 
     private static final String RESOURCES_DIR = "src/main/resources/";
     private static final String DAY_INPUT_FILE_TEMPLATE = "day%02d-input.txt";
-    private static final List<Integer> AVAILABLE_DAYS = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
+    private static final List<Integer> AVAILABLE_DAYS = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
 
 
     public static void main(String[] args) {
