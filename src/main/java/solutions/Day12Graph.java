@@ -5,7 +5,17 @@ import java.util.*;
 
 public class Day12Graph {
 
-    public record ShortestPath(int from, int to, long cost) {
+    enum Side {
+        TOP, LEFT, RIGHT, BOTTOM
+    }
+
+    public record Door(Side side, int position) {
+    }
+
+    public record ShortestPathDoor(Door from, Door to, long cost) {
+    }
+
+    public record ShortestPathVertices(int from, int to, long cost) {
     }
 
     private record Edge(int from, int to, int cost) {
@@ -19,7 +29,8 @@ public class Day12Graph {
     private final int[] cellsDirs;
     private final int[] graphDirs;
 
-    private final List<ShortestPath> graphPathsBetweenDoors;
+    private final List<ShortestPathVertices> graphPathsBetweenDoorVertices;
+    private final List<ShortestPathDoor> graphPathsBetweenDoorDoors;
     private final List<Integer>[] doorVertices; // index0-> to, index1->left, index2->right, index3->bottom
     private final List<Integer>[] adjacencyLists;
     private final List<Edge>[] edgesFromVertex;
@@ -45,14 +56,19 @@ public class Day12Graph {
         for (int i = 0; i < dirs; i++) {
             doorVertices[i] = new ArrayList<>();
         }
-        graphPathsBetweenDoors = new ArrayList<>();
+        graphPathsBetweenDoorVertices = new ArrayList<>();
+        graphPathsBetweenDoorDoors = new ArrayList<>();
 
         buildGraphData();
         calculateShortestPathsBetweenDoors();
     }
 
-    public List<ShortestPath> getGraphPathsBetweenDoors() {
-        return graphPathsBetweenDoors;
+    public List<ShortestPathVertices> getGraphPathsBetweenDoorVertices() {
+        return graphPathsBetweenDoorVertices;
+    }
+
+    public List<ShortestPathDoor> getGraphPathsBetweenDoorDoors() {
+        return graphPathsBetweenDoorDoors;
     }
 
 
@@ -176,15 +192,37 @@ public class Day12Graph {
                 .toArray();
         for (int i = 0; i < allDoorVertices.length; i++) {
             for (int j = i + 1; j < allDoorVertices.length; j++) {
-                long path = findShortestPathFromTo(allDoorVertices[i], allDoorVertices[j]);
-                ShortestPath shortestPath = new ShortestPath(allDoorVertices[i], allDoorVertices[j], path);
+                int from = allDoorVertices[i];
+                int to = allDoorVertices[j];
+                long path = findShortestPathFromTo(from, to);
+                ShortestPathVertices shortestPathVertices = new ShortestPathVertices(from, to, path);
                 if (path < Long.MAX_VALUE) {
-                    graphPathsBetweenDoors.add(shortestPath);
-//                    System.out.println("shortestPath = " + shortestPath);
+                    graphPathsBetweenDoorVertices.add(shortestPathVertices);
+                    Door doorFrom = getDoor(from);
+                    Door doorTo = getDoor(to);
+                    ShortestPathDoor shortestPathDoor = new ShortestPathDoor(doorFrom, doorTo, path);
+                    graphPathsBetweenDoorDoors.add(shortestPathDoor);
                 }
             }
         }
 
+    }
+
+    private Door getDoor(int vertex) {
+        Door door = null;
+        if (vertex < size) { // top doors
+            door = new Door(Side.TOP, vertex);
+        }
+        if (vertex >= vertices - size) { // bottom doors
+            door = new Door(Side.BOTTOM, (vertex - (vertices - size)));
+        }
+        if (vertex % (2 * size + 1) == size) {
+            door = new Door(Side.LEFT, vertex / (2 * size + 1));
+        }
+        if (vertex % (2 * size + 1) == 2 * size) {
+            door = new Door(Side.RIGHT, vertex / (2 * size + 1));
+        }
+        return door;
     }
 
     private long findShortestPathFromTo(int start, int end) {

@@ -1,9 +1,6 @@
 package solutions;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 public class Day12 extends AbstractDay {
@@ -80,33 +77,43 @@ public class Day12 extends AbstractDay {
      */
     @Override
     protected String partOne() {
-        Map<Character, List<Day12Graph.ShortestPath>> roomShortestPathsBetweenDoorsMap = new HashMap<>();
-        roomMap.forEach((name, currentRoom) -> {
-            Map<Integer, int[]> pathsBetweenDoorsInCellMap = new HashMap<>();
-            Map<Integer, int[]> doorVerticesInCellMap = new HashMap<>();
-            char[][] recursiveSchematic = currentRoom.getRecursiveSchematic();
-            int rows = currentRoom.getRows();
-            int cols = currentRoom.getCols();
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < cols; j++) {
-                    char innerRoomName = recursiveSchematic[i][j];
-                    int vertex = i * cols + j;
-                    pathsBetweenDoorsInCellMap.put(vertex, roomMap.get(innerRoomName).getShortestPathsBetweenDoorsMundaneSchematic());
-                    doorVerticesInCellMap.put(vertex, roomMap.get(innerRoomName).getDoorVertices());
+        Set<Character> roomNames = roomMap.keySet();
+        Map<Character, List<Day12Graph.ShortestPathDoor>> roomShortestPathsBetweenDoorsMap = new HashMap<>();
+        roomNames.forEach(currentRoomName -> {
+                    List<Day12Graph.ShortestPathDoor> paths = buildGraphAndGetPathsBetweenDoors(currentRoomName);
+                    roomShortestPathsBetweenDoorsMap.put(currentRoomName, paths);
                 }
-            }
-            Day12Graph currentGraph = new Day12Graph(rows, DOORS_IN_ROOM, pathsBetweenDoorsInCellMap, doorVerticesInCellMap);
-            List<Day12Graph.ShortestPath> shortestPaths = currentGraph.getGraphPathsBetweenDoors();
-            roomShortestPathsBetweenDoorsMap.put(name, shortestPaths);
-        });
+        );
+
+
 
         System.out.println("roomShortestPathsBetweenDoorsMap = ");
         roomShortestPathsBetweenDoorsMap.forEach((key, value) -> {
             System.out.println(key + " -> " + value);
         });
 
-
         return null;
+    }
+
+
+    private List<Day12Graph.ShortestPathDoor> buildGraphAndGetPathsBetweenDoors(Character name) {
+        Day12Room currentRoom = roomMap.get(name);
+        Map<Integer, int[]> pathsBetweenDoorsInCellMap = new HashMap<>();
+        Map<Integer, int[]> doorVerticesInCellMap = new HashMap<>();
+        char[][] recursiveSchematic = currentRoom.getRecursiveSchematic();
+        int rows = currentRoom.getRows();
+        int cols = currentRoom.getCols();
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                char innerRoomName = recursiveSchematic[i][j];
+                int vertex = i * cols + j;
+                Day12Room innerRoom = roomMap.get(innerRoomName);
+                pathsBetweenDoorsInCellMap.put(vertex, innerRoom.getShortestPathsBetweenDoorsMundaneSchematic());
+                doorVerticesInCellMap.put(vertex, innerRoom.getDoorVertices());
+            }
+        }
+        Day12Graph currentGraph = new Day12Graph(rows, DOORS_IN_ROOM, pathsBetweenDoorsInCellMap, doorVerticesInCellMap);
+        return currentGraph.getGraphPathsBetweenDoorDoors();
     }
 
 
