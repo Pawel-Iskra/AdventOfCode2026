@@ -1,6 +1,9 @@
 package solutions;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 public class Day12 extends AbstractDay {
@@ -9,6 +12,7 @@ public class Day12 extends AbstractDay {
     private static final String DAY_NAME = "Unfathomable Workshop";
     private static final String ROOM = "Room";
     private static final char ROOM_NAME_T = 'T';
+    private static final int DOORS_IN_ROOM = 4;
 
     private final Map<Character, Day12Room> roomMap = new HashMap<>();
     private final List<String> inputData;
@@ -61,13 +65,14 @@ public class Day12 extends AbstractDay {
         Day12Room newRoom = new Day12Room(roomName, recursiveSchematic, mundaneSchematic);
         roomMap.put(roomName, newRoom);
 
-        System.out.println("Rooms:");
-        roomMap.values().forEach(System.out::println);
+//        System.out.println("Rooms:");
+//        roomMap.values().forEach(System.out::println);
     }
 
 
     /*
         Build workshop:
+        0. The diagram consists of a square grid of characters
         1. recursive deployment of room T
         2. perform a total of eight recursive expansions
         3. then deploy every room on your resulting map in mundane mode
@@ -75,56 +80,36 @@ public class Day12 extends AbstractDay {
      */
     @Override
     protected String partOne() {
-        Day12Room roomT = roomMap.get(ROOM_NAME_T);
-        int[][] recursiveAdjacencyRoomT = roomT.getRecursiveAdjacencyArray(); // up, down, left, right
-        Map<Integer, int[]> pathsDistancesInCellMap = new HashMap<>();
-        char[][] recursiveSchematic = roomT.getRecursiveSchematic();
-        int rows = roomT.getRows();
-        int cols = roomT.getCols();
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
-                char name = recursiveSchematic[i][j];
-                int vertex = i * cols + j;
-                pathsDistancesInCellMap.put(vertex,
-                        roomMap.get(name).getShortestPathsBetweenDoorsMundaneSchematic()
-                        // top <--> left, top <--> right, top <--> bottom, left <--> right, left <--> bottom, right <--> bottom
-                );
+        Map<Character, List<Day12Graph.ShortestPath>> roomShortestPathsBetweenDoorsMap = new HashMap<>();
+        roomMap.forEach((name, currentRoom) -> {
+            Map<Integer, int[]> pathsBetweenDoorsInCellMap = new HashMap<>();
+            Map<Integer, int[]> doorVerticesInCellMap = new HashMap<>();
+            char[][] recursiveSchematic = currentRoom.getRecursiveSchematic();
+            int rows = currentRoom.getRows();
+            int cols = currentRoom.getCols();
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < cols; j++) {
+                    char innerRoomName = recursiveSchematic[i][j];
+                    int vertex = i * cols + j;
+                    pathsBetweenDoorsInCellMap.put(vertex, roomMap.get(innerRoomName).getShortestPathsBetweenDoorsMundaneSchematic());
+                    doorVerticesInCellMap.put(vertex, roomMap.get(innerRoomName).getDoorVertices());
+                }
             }
-        }
-        System.out.println("RoomT recursive deployment: pathsDistancesInCellMap = ");
-        System.out.println("top <--> left, top <--> right, top <--> bottom, left <--> right, left <--> bottom, right <--> bottom");
-        pathsDistancesInCellMap.forEach((key, value) -> {
-            System.out.println(key + " -> " + Arrays.toString(value));
+            Day12Graph currentGraph = new Day12Graph(rows, DOORS_IN_ROOM, pathsBetweenDoorsInCellMap, doorVerticesInCellMap);
+            List<Day12Graph.ShortestPath> shortestPaths = currentGraph.getGraphPathsBetweenDoors();
+            roomShortestPathsBetweenDoorsMap.put(name, shortestPaths);
         });
 
+        System.out.println("roomShortestPathsBetweenDoorsMap = ");
+        roomShortestPathsBetweenDoorsMap.forEach((key, value) -> {
+            System.out.println(key + " -> " + value);
+        });
 
-        List<Long> pathsAfterDeployment = new ArrayList<>();
-        for (int i = 0; i < rows * cols; i++) {
-            for (int j = i; j < rows * cols; j++) {
-                long shortestPath = findShortestPathFromTo(i, j, pathsDistancesInCellMap, rows);
-
-            }
-        }
 
         return null;
     }
 
-    private long findShortestPathFromTo(int start, int end, Map<Integer, int[]> pathsDistancesInCellMap, int size) {
-        Map<Long, Long> pathsMap = new HashMap<>();
-        Set<Long> visited = new HashSet<>();
-        pathsMap.put((long) start, 0L);
-        visited.add((long) start);
-        PriorityQueue<long[]> priorityQueue = new PriorityQueue<>(Comparator.comparingLong(dist -> dist[1]));
-        priorityQueue.add(new long[]{(long) start, 0L});
-        while (!priorityQueue.isEmpty()){
-            long[] current = priorityQueue.poll();
-            long vertex = current[0];
-            long dist = current[1];
 
-        }
-
-        return pathsMap.getOrDefault(end, Long.MAX_VALUE);
-    }
     //  379166572840000 --> to low       379_166_572_840_000
     // 2000000000000000 --> to high    2_000_000_000_000_000
 
