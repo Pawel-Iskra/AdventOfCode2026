@@ -1,6 +1,7 @@
 package solutions;
 
 import org.junit.jupiter.api.Test;
+import solutions.day12.Day12;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

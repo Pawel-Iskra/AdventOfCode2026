@@ -1,4 +1,5 @@
 import solutions.*;
+import solutions.day12.Day12;
 
 import java.util.List;
 
