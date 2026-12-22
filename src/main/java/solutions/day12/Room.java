@@ -10,21 +10,17 @@ public class Room {
             {-1, 0}, {1, 0}, {0, -1}, {0, 1}  // up, down, left, right
     };
 
-    private final char roomName;
     private final int roomSize;
-    private final int vertices;
     private final char[][] recursiveSchematic;
     private final char[][] mundaneSchematic;
     private final List<Integer>[] mundaneAdjacencyLists;
     private final List<Door> doorsInRoom;
     private final List<ShortestPathFromDoorToDoor> shortestPathsInRoomAfterMundaneDeployment;
-    // todo: which final which not
 
 
-    public Room(char roomName, List<char[]> recursiveSchematic, List<char[]> mundaneSchematic) {
-        this.roomName = roomName;
+    public Room(List<char[]> recursiveSchematic, List<char[]> mundaneSchematic) {
         this.roomSize = recursiveSchematic.size();
-        this.vertices = roomSize * roomSize;
+        int vertices = roomSize * roomSize;
         this.recursiveSchematic = new char[roomSize][roomSize];
         for (int i = 0; i < roomSize; i++) {
             this.recursiveSchematic[i] = recursiveSchematic.get(i);
@@ -34,21 +30,28 @@ public class Room {
             this.mundaneSchematic[i] = mundaneSchematic.get(i);
         }
         mundaneAdjacencyLists = new List[vertices];
+        for (int i = 0; i < vertices; i++) {
+            mundaneAdjacencyLists[i] = new ArrayList<>();
+        }
         doorsInRoom = new ArrayList<>();
         shortestPathsInRoomAfterMundaneDeployment = new ArrayList<>();
 
         provideDoorsInRoom();
-        fillMundaneSchematicAdjacencyLists();
+        buildMundaneAdjacencyLists();
         calculateShortestPathsBetweenDoorsMundaneSchematic();
     }
 
 
     public List<ShortestPathFromDoorToDoor> getShortestPathsInRoomAfterMundaneDeployment() {
-        return shortestPathsInRoomAfterMundaneDeployment;
+        return List.copyOf(shortestPathsInRoomAfterMundaneDeployment);
     }
 
     public char[][] getRecursiveSchematic() {
-        return recursiveSchematic;
+        char[][] copy = new char[roomSize][];
+        for (int i = 0; i < roomSize; i++) {
+            copy[i] = recursiveSchematic[i].clone();
+        }
+        return copy;
     }
 
 
@@ -79,10 +82,7 @@ public class Room {
         }
     }
 
-    private void fillMundaneSchematicAdjacencyLists() {
-        for (int i = 0; i < vertices; i++) {
-            mundaneAdjacencyLists[i] = new ArrayList<>();
-        }
+    private void buildMundaneAdjacencyLists() {
         for (int row = 0; row < roomSize; row++) {
             for (int col = 0; col < roomSize; col++) {
                 if (mundaneSchematic[row][col] == EMPTY_SPACE) {
@@ -126,34 +126,22 @@ public class Room {
     }
 
     private int findShortestPathFromTo(int start, int end) {
-        Set<Integer> visited = new HashSet<>();
         Map<Integer, Integer> distancesMap = new HashMap<>();
-        visited.add(start);
+        Queue<Integer> queue = new ArrayDeque<>();
         distancesMap.put(start, 0);
-        PriorityQueue<int[]> priorityQueue = new PriorityQueue<>(
-                Comparator.comparingInt(dist -> dist[1]));
-        priorityQueue.add(new int[]{start, 0});
-        while (!priorityQueue.isEmpty()) {
-            int[] currentDist = priorityQueue.poll();
-            int vertex = currentDist[0];
-            visited.add(vertex);
-            int dist = currentDist[1];
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            int vertex = queue.poll();
+            int dist = distancesMap.get(vertex);
             int newDist = dist + 1;
             for (int neighbour : mundaneAdjacencyLists[vertex]) {
-                distancesMap.merge(neighbour, newDist, Math::min);
-                if (!visited.contains(neighbour)) {
-                    priorityQueue.add(new int[]{neighbour, newDist});
+                if (!distancesMap.containsKey(neighbour)) {
+                    distancesMap.put(neighbour, newDist);
+                    queue.add(neighbour);
                 }
             }
         }
         return distancesMap.getOrDefault(end, Integer.MAX_VALUE);
     }
 
-    @Override
-    public String toString() {
-        return "Room{" +
-                "roomName=" + roomName +
-                ", shortestPathsInRoom=" + shortestPathsInRoomAfterMundaneDeployment +
-                '}';
-    }
 }

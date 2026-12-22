@@ -40,28 +40,28 @@ public class Day12 extends AbstractDay {
                 readRecursiveSchematic = true;
                 continue;
             }
-            if (line.isBlank() && readMundaneSchematic) {
-                readMundaneSchematic = false;
-                Room newRoom = new Room(roomName, recursiveSchematic, mundaneSchematic);
-                roomMap.put(roomName, newRoom);
-                recursiveSchematic = new ArrayList<>();
-                mundaneSchematic = new ArrayList<>();
-            }
-            if (readRecursiveSchematic && line.isBlank() && !recursiveSchematic.isEmpty()) {
-                readRecursiveSchematic = false;
-                readMundaneSchematic = true;
+            if (line.isBlank()) {
+                if (!recursiveSchematic.isEmpty()) {
+                    readRecursiveSchematic = false;
+                    readMundaneSchematic = true;
+                }
+                if (!mundaneSchematic.isEmpty()) {
+                    readMundaneSchematic = false;
+                    readRecursiveSchematic = true;
+                    roomMap.put(roomName, new Room(recursiveSchematic, mundaneSchematic));
+                    recursiveSchematic = new ArrayList<>();
+                    mundaneSchematic = new ArrayList<>();
+                }
+                continue;
             }
             if (readRecursiveSchematic) {
-                if (line.isBlank()) continue;
                 recursiveSchematic.add(line.strip().toCharArray());
             }
             if (readMundaneSchematic) {
-                if (line.isBlank()) continue;
                 mundaneSchematic.add(line.strip().toCharArray());
             }
         }
-        Room newRoom = new Room(roomName, recursiveSchematic, mundaneSchematic);
-        roomMap.put(roomName, newRoom);
+        roomMap.put(roomName, new Room(recursiveSchematic, mundaneSchematic));
     }
 
 
@@ -76,17 +76,21 @@ public class Day12 extends AbstractDay {
     @Override
     protected String partOne() {
         List<Character> roomNames = roomMap.keySet().stream().toList();
+
+        // mundane deployment
         Map<Character, List<ShortestPathFromDoorToDoor>> pathsInRoomMap = new HashMap<>();
         for (char name : roomNames) {
             pathsInRoomMap.put(name, roomMap.get(name).getShortestPathsInRoomAfterMundaneDeployment());
         }
 
+        // recursive deployments: initial + 8x = 9
         for (int level = 0; level <= RECURSIVE_DEPLOYMENTS; level++) {
             Map<Character, List<ShortestPathFromDoorToDoor>> nextPathsInRoomMap = new HashMap<>();
             for (char name : roomNames) {
-                List<ShortestPathFromDoorToDoor> nextPathsForRoom = DeploymentMachine
-                        .deployRecursiveMode(DOORS_IN_ROOM, roomMap.get(name).getRecursiveSchematic(), pathsInRoomMap);
-                nextPathsInRoomMap.put(name, nextPathsForRoom);
+                List<ShortestPathFromDoorToDoor> pathsInRoomAfterDeployment = DeploymentMachine.deployRoomInRecursiveMode(
+                        DOORS_IN_ROOM, roomMap.get(name).getRecursiveSchematic(), pathsInRoomMap
+                );
+                nextPathsInRoomMap.put(name, pathsInRoomAfterDeployment);
             }
             pathsInRoomMap = nextPathsInRoomMap;
         }

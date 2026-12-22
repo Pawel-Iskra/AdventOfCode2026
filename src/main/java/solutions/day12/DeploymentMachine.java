@@ -3,9 +3,13 @@ package solutions.day12;
 import java.util.*;
 import java.util.stream.IntStream;
 
-public class DeploymentMachine {
+public final class DeploymentMachine {
 
-    /* doors are graph vertices, innerDoor collapsed as one but +1 to path
+    private DeploymentMachine() {
+        // as utility class
+    }
+
+    /* doors are graph vertices, inner doors collapsed as one but +1 to edges
       0   1   2   3   4
     5   6   7   8   9   10
       11  12  13  14  15
@@ -18,64 +22,61 @@ public class DeploymentMachine {
     49  50  51  52  53  54
       55  56  57  58  59
    */
-
-    static List<ShortestPathFromDoorToDoor> deployRecursiveMode(
-            int doorsInRoom,
-            char[][] recursiveSchematic,
-            Map<Character, List<ShortestPathFromDoorToDoor>> roomPathsMap) {
+    static List<ShortestPathFromDoorToDoor> deployRoomInRecursiveMode(
+            int doorsInRoom, char[][] recursiveSchematic, Map<Character, List<ShortestPathFromDoorToDoor>> roomPathsMap) {
 
         int size = recursiveSchematic.length;
-        int graphVertices = getGraphVertices(doorsInRoom, size);
+        int graphVertices = calculateGraphVertices(doorsInRoom, size);
 
-        Map<Integer, List<ShortestPathFromDoorToDoor>> pathsBetweenDoorsInCellMap =
-                getPathsInInnerRoomMap(recursiveSchematic, roomPathsMap);
-        Map<Integer, List<Edge>> edgesMap =
-                buildEdgesMap(size, pathsBetweenDoorsInCellMap);
+        Map<Integer, List<ShortestPathFromDoorToDoor>> pathsBetweenDoorsInInnerRoomsMap =
+                getPathsInInnerRoomsMap(recursiveSchematic, roomPathsMap);
+        Map<Integer, List<Edge>> edgesMap = buildEdgesMap(size, pathsBetweenDoorsInInnerRoomsMap);
 
         return calculateShortestPathsBetweenOuterDoors(graphVertices, size, edgesMap);
     }
 
 
-    private static int getGraphVertices(int doorsInRoom, int size) {
+    private static int calculateGraphVertices(int doorsInRoom, int size) {
         return size * doorsInRoom + (size * size * doorsInRoom - size * doorsInRoom) / 2;
     }
 
-    private static Map<Integer, List<ShortestPathFromDoorToDoor>> getPathsInInnerRoomMap(
+    private static Map<Integer, List<ShortestPathFromDoorToDoor>> getPathsInInnerRoomsMap(
             char[][] recursiveSchematic, Map<Character, List<ShortestPathFromDoorToDoor>> roomPathsMap) {
 
-        Map<Integer, List<ShortestPathFromDoorToDoor>> pathsBetweenDoorsInCellMap = new HashMap<>();
+        Map<Integer, List<ShortestPathFromDoorToDoor>> pathsBetweenDoorsInInnerRoomsMap = new HashMap<>();
         int size = recursiveSchematic.length;
         for (int row = 0; row < size; row++) {
             for (int col = 0; col < size; col++) {
                 char innerRoomName = recursiveSchematic[row][col];
-                pathsBetweenDoorsInCellMap.put(row * size + col, roomPathsMap.get(innerRoomName));
+                int innerRoomIndex = row * size + col;  // 0 -> size*size
+                pathsBetweenDoorsInInnerRoomsMap.put(innerRoomIndex, roomPathsMap.get(innerRoomName));
             }
         }
-        return pathsBetweenDoorsInCellMap;
+        return pathsBetweenDoorsInInnerRoomsMap;
     }
 
     private static Map<Integer, List<Edge>> buildEdgesMap(
-            int size, Map<Integer, List<ShortestPathFromDoorToDoor>> pathsBetweenDoorsInCellMap) {
+            int size, Map<Integer, List<ShortestPathFromDoorToDoor>> pathsBetweenDoorsInInnerRoomsMap) {
 
         Map<Integer, List<Edge>> edgesMap = new HashMap<>();
-        for (int cellIndex = 0; cellIndex < pathsBetweenDoorsInCellMap.size(); cellIndex++) {
-            List<ShortestPathFromDoorToDoor> cellPaths = pathsBetweenDoorsInCellMap.get(cellIndex);
-            for (ShortestPathFromDoorToDoor currentPath : cellPaths) {
-                int vertexFrom = getGraphVertexOfDoorFromCell(size, cellIndex, currentPath.doorFrom());
-                int vertexTo = getGraphVertexOfDoorFromCell(size, cellIndex, currentPath.doorTo());
-                long cost = currentPath.cost() + 1; // inner doors collapsed As One but +1 to path
-                edgesMap.computeIfAbsent(vertexFrom, k -> new ArrayList<>())
+        for (int innerRoomIndex = 0; innerRoomIndex < pathsBetweenDoorsInInnerRoomsMap.size(); innerRoomIndex++) {
+            List<ShortestPathFromDoorToDoor> innerRoomPaths = pathsBetweenDoorsInInnerRoomsMap.get(innerRoomIndex);
+            for (ShortestPathFromDoorToDoor currentPath : innerRoomPaths) {
+                int vertexFrom = getGraphVertexOfDoorFromInnerRoom(size, innerRoomIndex, currentPath.doorFrom());
+                int vertexTo = getGraphVertexOfDoorFromInnerRoom(size, innerRoomIndex, currentPath.doorTo());
+                long cost = currentPath.cost() + 1; // inner doors collapsed as one but +1 to edge
+                edgesMap.computeIfAbsent(vertexFrom, key -> new ArrayList<>())
                         .add(new Edge(vertexTo, cost));
-                edgesMap.computeIfAbsent(vertexTo, k -> new ArrayList<>())
+                edgesMap.computeIfAbsent(vertexTo, key -> new ArrayList<>())
                         .add(new Edge(vertexFrom, cost));
             }
         }
         return edgesMap;
     }
 
-    private static int getGraphVertexOfDoorFromCell(int size, int cellIndex, Door door) {
+    private static int getGraphVertexOfDoorFromInnerRoom(int size, int innerRoomIndex, Door door) {
         Side doorSide = door.side();
-        int topDoorVertex = cellIndex + (cellIndex / size) * (size + 1);
+        int topDoorVertex = innerRoomIndex + (innerRoomIndex / size) * (size + 1);
         return switch (doorSide) {
             case TOP -> topDoorVertex;
             case LEFT -> topDoorVertex + size;
