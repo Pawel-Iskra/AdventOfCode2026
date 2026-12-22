@@ -1,0 +1,93 @@
+Improvement Notes:
+1. Day05: Replace string-based button names with an Operation enum. Avoids string comparisons and makes the button model type-safe.
+2. Day06: Run BFS once per starting vertex and reuse the distance map instead of running BFS separately for every destination.
+3. Day07: Replace repeated full scans of betweenAdjacencyMap with a worklist/queue-based constraint propagation approach.
+4. Day08: Use binary search to find the extension step containing a requested position instead of incrementing steps linearly.
+5. Day09: Replace repeated full-board scans with a queue of tiles affected by newly deduced neighbours.
+6. Day10: Run one BFS per shelter to calculate distances to all reachable vertices. Do not run a separate shortest-path search for every vertex.
+7. Day11: Parse instruction parameters once into typed fields instead of storing List<String> and repeatedly parsing values.
+8. Day12: Run Dijkstra once per external door and reuse the resulting distances for all other external doors, instead of running it for every door pair.
+
+
+Project summary:
+- Language: Java 25
+- Build: Maven
+- Libraries: Z3, JUnit 6, AssertJ
+- Architecture: One solution class per day, with dedicated helper classes/packages where needed.
+
+
+Algorithms/techniques summary:
+Day01: frequency counting, HashMap, sorting, Stream API.
+Day02: circular sequence traversal, frequency counting, greedy aggregation.
+Day03: grid traversal, geometric pattern detection, rotated geometry.
+Day04: pattern matching, wildcard matching, string manipulation.
+Day05: exhaustive search, combinatorial enumeration, state-space exploration, fixed-point iteration.
+Day06: graph modeling, BFS, geometric reconstruction, linear algebra.
+Day07: constraint propagation, dependency resolution, geometric reasoning, SMT solving (Z3).
+Day08: string expansion, positional indexing, mathematical sequence analysis, binary search.
+Day09: constraint propagation, backtracking, MRV heuristic, BFS, state rollback.
+Day10: multi-agent state-space search, layered BFS, A*, graph preprocessing, shortest-path computation.
+Day11: instruction simulation, reverse computation, interval arithmetic, range merging.
+Day12: graph abstraction, BFS, weighted graphs, Dijkstra's algorithm, recursive dynamic abstraction.
+
+
+Algorithms & Techniques per day description:
+Day 01 — Dusty Shed
+- Frequency counting: Uses a HashMap to count occurrences of each ID.
+- Sorting: Sorts IDs by occurrence count to identify the most and least frequent ones.
+- Stream API: Uses stream operations to transform and sort map entries.
+Day 02 — Fulminating Farmland
+- Circular sequence traversal: Calculates movement along a circular sequence.
+- Frequency counting: Uses an integer array to count command occurrences.
+- Greedy aggregation: Calculates the maximum movement by processing commands in an advantageous order rather than simulating every possible sequence.
+Day 03 — Foggy Forest
+- Grid traversal: Iterates through a 2D character array.
+- Geometric pattern detection: Detects axis-aligned squares using their corners.
+- Rotated geometry: Detects rotated squares using coordinate offsets and boundary checks.
+Day 04 — Perilous Pier
+- Pattern matching: Searches for the shortest repeating pattern in a string.
+- Wildcard matching: Handles unknown characters (?) while checking pattern compatibility.
+- String manipulation: Uses StringBuilder to progressively construct and validate candidate patterns.
+Day 05 — Rhythmic Factory
+- Exhaustive search: Generates all button-press combinations up to a specified number of presses.
+- Combinatorial enumeration: Represents button sequences using positional number conversion.
+- State-space exploration: Applies button operations to reachable values and stores unique results in a HashSet.
+- Fixed-point iteration: Repeatedly expands the set of reachable values until no new states are discovered.
+Day 06 — Obscured Airfield
+- Graph modeling: Represents connections between locations using adjacency lists.
+- BFS (Breadth-First Search): Finds shortest paths in an unweighted graph.
+- Geometric reconstruction: Uses known connections and coordinate relationships to derive positions in a regular grid.
+- Linear algebra: Calculates coefficients and coordinates from geometric constraints.
+Day 07 — Lava Flows
+- Constraint propagation: Repeatedly derives unknown locations from known spatial relationships.
+- Graph-based dependency resolution: Uses adjacency maps and a queue to process location dependencies.
+- Geometric reasoning: Calculates positions using offsets and midpoint relationships.
+- SMT solving: Uses the Z3 solver to model and solve coordinate constraints.
+Day 08 — Word Pass
+- String expansion: Builds an extended seed using a repeated transformation algorithm.
+- Positional indexing: Calculates characters at specific positions without necessarily constructing the entire expanded string.
+- Mathematical sequence analysis: Uses step lengths and cumulative positions to locate the source character.
+Day 09 — Peaceful Parlor
+- Constraint propagation: Deduces tile shapes from neighbouring connections.
+- Backtracking: Explores alternative tile assignments when deterministic deduction is insufficient.
+- MRV heuristic (Minimum Remaining Values): Prioritizes the tile with the fewest possible shapes.
+- BFS: Checks connectivity and detects disconnected components or invalid circuits.
+- State rollback: Reverts changes when a candidate configuration fails.
+Day 10 — Icy Expanse
+- Multi-agent state-space search: Represents the positions of all robots as a single search state.
+- Layered BFS: Finds the shortest sequence of simultaneous robot movements.
+- A* search: Uses a heuristic based on distances to shelters to guide the search.
+- Precomputed the shortest paths: Stores distances between accessible vertices and shelters.
+- Graph preprocessing: Builds movement transition tables for efficient state expansion.
+Day 11 — Sprawling Warehouse
+- Instruction simulation: Executes arithmetic operations and conditional transformations.
+- Reverse computation: Processes instructions backwards to find possible initial values.
+- Interval arithmetic: Represents sets of possible values as ranges instead of individual numbers.
+- Range intersection and merging: Combines overlapping or adjacent intervals to reduce the search space.
+- Sorting: Sorts intervals before merging them.
+Day 12 — Unfathomable Workshop
+- Graph abstraction: Represents rooms through door-to-door connections instead of expanding the entire map.
+- BFS: Calculates shortest paths inside individual mundane room schematics.
+- Weighted graph construction: Builds a graph of connected room doors, assigning costs to internal paths.
+- Dijkstra's algorithm: Calculates shortest paths between external doors in the weighted graph.
+- Recursive dynamic abstraction: Reuses previously calculated door-to-door distances to construct higher deployment levels without materializing the enormous map.
