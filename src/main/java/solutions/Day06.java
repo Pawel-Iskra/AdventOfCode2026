@@ -96,35 +96,22 @@ public class Day06 extends AbstractDay {
     }
 
 
-    private record DistanceToStart(int id, int distanceToStart) {
-    }
-
     private int shortestPathFromTo(int startId, int endId) {
         Map<Integer, Integer> distancesMap = new HashMap<>(adjacencyMap.size());
-        adjacencyMap.keySet().forEach(
-                key -> distancesMap.put(key, Integer.MAX_VALUE)
-        );
         distancesMap.put(startId, 0);
-
-        PriorityQueue<DistanceToStart> queue = new PriorityQueue<>(
-                Comparator.comparingInt(DistanceToStart::distanceToStart));
-        queue.add(new DistanceToStart(startId, 0));
+        Queue<Integer> queue = new ArrayDeque<>();
+        queue.add(startId);
         while (!queue.isEmpty()) {
-            DistanceToStart current = queue.poll();
-            int currentId = current.id();
-            int currentDistance = current.distanceToStart();
-            if (currentDistance > distancesMap.get(currentId)) continue;
-            if (currentId == endId) break;
-
+            int currentId = queue.poll();
+            int dist = distancesMap.get(currentId);
             for (int neighbour : adjacencyMap.get(currentId)) {
-                int newDistance = currentDistance + 1;
-                if (newDistance < distancesMap.get(neighbour)) {
-                    distancesMap.put(neighbour, newDistance);
-                    queue.add(new DistanceToStart(neighbour, newDistance));
+                if (!distancesMap.containsKey(neighbour)) {
+                    distancesMap.put(neighbour, dist + 1);
+                    queue.add(neighbour);
                 }
             }
         }
-        return distancesMap.get(endId);
+        return distancesMap.getOrDefault(endId, Integer.MAX_VALUE);
     }
 
 

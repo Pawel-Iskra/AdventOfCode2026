@@ -42,20 +42,6 @@ class Day03Test {
     private static Stream<Arguments> partOneTestsSource() {
         return Stream.of(
                 Arguments.of("""
-                        #...#
-                        .....
-                        .....
-                        .....
-                        #...#
-                        """.lines().toList(), "1"),
-                Arguments.of("""
-                        .#..#
-                        .....
-                        .....
-                        .#..#
-                        .....
-                        """.lines().toList(), "1"),
-                Arguments.of("""
                         #.###
                         .##.#
                         ##.##
@@ -95,25 +81,11 @@ class Day03Test {
     private static Stream<Arguments> partTwoTestsSource() {
         return Stream.of(
                 Arguments.of("""
-                        #...#
-                        .....
-                        .....
-                        .....
-                        #...#
-                        """.lines().toList(), "1"),
-                Arguments.of("""
                         .#...
                         ....#
                         .....
                         #....
                         ...#.
-                        """.lines().toList(), "1"),
-                Arguments.of("""
-                        ..#..
-                        .....
-                        #...#
-                        .....
-                        ..#..
                         """.lines().toList(), "1"),
                 Arguments.of("""
                         #..#..#

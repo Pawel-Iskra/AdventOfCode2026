@@ -23,11 +23,12 @@ public class Day01 extends AbstractDay {
 
     @Override
     protected void prepareData() {
-        inputData.stream()
-                .map(line -> Integer.parseInt(line.strip()))
-                .forEach(id -> idsAppearanceMap.merge(
-                        id, 1, (oldValue, newValue) -> oldValue + 1)
-                );
+        for (String line : inputData) {
+            int id = Integer.parseInt(line.strip());
+            idsAppearanceMap.computeIfPresent(id, (key, oldValue) -> oldValue + 1);
+            idsAppearanceMap.putIfAbsent(id, 1);
+            // idsAppearanceMap.merge(id, 1, Integer::sum);
+        }
         idsSortedByAppearance.addAll(idsAppearanceMap.entrySet()
                 .stream()
                 .sorted(Map.Entry.comparingByValue())

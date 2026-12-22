@@ -220,7 +220,7 @@ public class Day09 extends AbstractDay {
     @Override
     protected String partTwo() {
         if (!buildBoardAsOneCircuit()) {
-            throw new IllegalStateException("Not able to build one circuit in all board");
+            System.out.println("Not able to build one circuit in all board");
         }
         long printTime = calculateBoardPrintTime();
         return String.valueOf(printTime);

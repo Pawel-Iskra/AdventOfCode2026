@@ -119,8 +119,9 @@ public class Day05 extends AbstractDay {
         Set<Integer> newResult = new HashSet<>(resultInts);
         for (int current : resultInts) {
             for (Button button : buttonList) {
-                if (performOnePress(current, button) > SCREEN_LIMIT) continue;
-                newResult.add(performOnePress(current, button));
+                int pressResult = performOnePress(current, button);
+                if (pressResult > SCREEN_LIMIT) continue;
+                newResult.add(pressResult);
             }
         }
         return newResult;
